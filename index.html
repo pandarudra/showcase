@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selected Concept Websites — Portfolio Showcase</title>
+  <meta name="description" content="Five fictional concept websites built in plain HTML and CSS. Preview each one here or open it full size.">
+  <meta name="theme-color" content="#ECEAE5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300..600&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Portfolio hub. One file, HTML + CSS only, no JavaScript.
+       The in-page viewer is CSS-only: each preview is a :target overlay, and the
+       device-width switch is a radio group.
+       ========================================================================== */
+    :root {
+      --paper: #ECEAE5;
+      --ink: #141413;
+      --muted: color-mix(in srgb, var(--ink) 68%, var(--paper));
+      --line: color-mix(in srgb, var(--ink) 16%, transparent);
+      --accent: #B8381F;
+      --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+      --sans: "Geist", "Helvetica Neue", Arial, sans-serif;
+      --gutter: clamp(1.25rem, 4vw, 4rem);
+      --ease: cubic-bezier(0.22, 0.7, 0.1, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .skip { position: fixed; top: .75rem; left: .75rem; z-index: 400; padding: .7rem 1rem; background: var(--ink); color: var(--paper); font-size: .85rem; translate: 0 -200%; }
+    .skip:focus-visible { translate: none; }
+
+    .wrap { width: 100%; max-width: 1480px; margin-inline: auto; padding-inline: var(--gutter); }
+
+    /* ---------- masthead ---------- */
+    .mast { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid var(--line); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
+    .mast span:last-child { color: var(--muted); }
+
+    .intro { padding-block: clamp(3.5rem, 9vw, 8rem) clamp(2.5rem, 6vw, 5rem); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(1rem, 2vw, 2rem); row-gap: 2rem; align-items: end; }
+    .intro h1 { grid-column: 1 / 9; font-family: var(--serif); font-weight: 400; font-size: clamp(3.4rem, 1rem + 9.5vw, 10.5rem); line-height: .88; letter-spacing: -.03em; text-wrap: balance; }
+    .intro h1 em { color: var(--accent); }
+    .intro p { grid-column: 9 / 13; color: var(--muted); max-width: 26rem; padding-bottom: .6rem; }
+
+    /* ---------- the list + sticky preview ---------- */
+    .work { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(1rem, 2vw, 2rem); padding-bottom: clamp(4rem, 8vw, 8rem); align-items: start; }
+    .rows { grid-column: 1 / 8; border-bottom: 1px solid var(--line); }
+
+    .row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 3rem 1fr auto;
+      grid-template-areas: "no main actions" "no sw actions";
+      column-gap: 1.25rem;
+      row-gap: 1.1rem;
+      align-items: start;
+      padding-block: clamp(1.75rem, 3vw, 2.5rem);
+      border-top: 1px solid var(--line);
+    }
+    .row__thumb { display: none; grid-area: thumb; }
+    .row__no { grid-area: no; font-family: var(--serif); font-size: 1.25rem; font-style: italic; line-height: 1.7; color: var(--muted); transition: color .3s; }
+    .row__main { grid-area: main; }
+    .row__name { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 1.2rem + 3vw, 4.2rem); line-height: 1; letter-spacing: -.02em; transition: translate .5s var(--ease); }
+    .row__kind { margin-top: .75rem; font-size: .72rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
+    .row__tag { margin-top: .25rem; color: var(--muted); }
+    .swatches { grid-area: sw; display: flex; gap: .35rem; }
+    .swatches i { width: 1.15rem; height: 1.15rem; background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
+    .row__actions { grid-area: actions; display: flex; gap: .6rem; align-self: center; }
+
+    .row:hover .row__name, .row:focus-within .row__name { translate: .6rem 0; }
+    .row:hover .row__no, .row:focus-within .row__no { color: var(--accent); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+      min-height: 2.9rem; padding: .6rem 1.35rem;
+      border: 1px solid var(--ink);
+      background: var(--ink); color: var(--paper);
+      font-size: .74rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; line-height: 1;
+      transition: background-color .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease);
+    }
+    .btn:hover, .btn:focus-visible { background: var(--accent); border-color: var(--accent); }
+    .btn--ghost { background: transparent; color: var(--ink); }
+    .btn--ghost:hover, .btn--ghost:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+    /* sticky preview, driven by hover/focus on a row */
+    .preview { grid-column: 8 / 13; position: sticky; top: 1.5rem; }
+    .browser { background: #fff; border: 1px solid var(--line); }
+    .browser__bar { display: flex; align-items: center; gap: .4rem; padding: .6rem .8rem; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 70%, #fff); }
+    .browser__bar i { width: .6rem; height: .6rem; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+    .browser__bar span { margin-left: .6rem; font-size: .72rem; letter-spacing: .06em; color: var(--muted); }
+    .shots { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ink); }
+    .shot { position: absolute; inset: 0; opacity: 0; transition: opacity .55s var(--ease); }
+    .shot--1 { opacity: 1; }
+    .shot-img, .thumb-img { width: 100%; height: 100%; object-fit: cover; }
+    .work:has(.row:hover, .row:focus-within) .shot { opacity: 0; }
+    .work:has(.row--1:hover, .row--1:focus-within) .shot--1,
+    .work:has(.row--2:hover, .row--2:focus-within) .shot--2,
+    .work:has(.row--3:hover, .row--3:focus-within) .shot--3,
+    .work:has(.row--4:hover, .row--4:focus-within) .shot--4,
+    .work:has(.row--5:hover, .row--5:focus-within) .shot--5 { opacity: 1; }
+    .preview__hint { margin-top: 1rem; font-size: .8rem; color: var(--muted); }
+
+    /* ---------- footer ---------- */
+    .foot { border-top: 1px solid var(--line); padding-block: 1.75rem 2.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; font-size: .82rem; color: var(--muted); }
+
+    /* ---------- CSS-only viewer ---------- */
+    .viewer { position: fixed; inset: 0; z-index: 200; display: none; grid-template-rows: auto 1fr; background: #1d1d1b; color: #f2f0ea; }
+    .viewer:target { display: grid; }
+    .vw { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .bar { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 1rem; min-height: 3.75rem; padding-inline: var(--gutter); border-bottom: 1px solid rgba(242,240,234,.16); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+    .bar a, .bar label { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    .bar__back { justify-self: start; gap: .5rem; }
+    .bar__title { grid-column: 2; grid-row: 1; font-family: var(--serif); font-size: 1.5rem; letter-spacing: 0; text-transform: none; }
+    .bar__title span { margin-right: .5rem; font-style: italic; color: #bdb9ae; }
+    .bar__open { grid-column: 4; grid-row: 1; justify-self: end; margin-left: 1rem; gap: .4rem; }
+    .bar a:hover, .bar a:focus-visible { color: #f08a72; }
+    .viewer :focus-visible { outline-color: #f08a72; }
+
+    .switch { grid-column: 3; grid-row: 1; justify-self: start; margin-left: 1.5rem; display: flex; gap: 0; border: 1px solid rgba(242,240,234,.28); }
+    .switch label { padding-inline: 1.1rem; cursor: pointer; transition: background-color .3s, color .3s; }
+    .switch label:hover { background: rgba(242,240,234,.12); }
+    .vw-d:checked ~ .bar .l-d, .vw-t:checked ~ .bar .l-t, .vw-m:checked ~ .bar .l-m { background: #f2f0ea; color: #141413; }
+    .vw-d:focus-visible ~ .bar .l-d, .vw-t:focus-visible ~ .bar .l-t, .vw-m:focus-visible ~ .bar .l-m { outline: 2px solid #f08a72; outline-offset: 2px; }
+
+    .stage { display: flex; justify-content: center; min-height: 0; padding: 1.25rem var(--gutter) 1.5rem; overflow: auto; }
+    .frame { width: 100%; height: 100%; min-height: 0; background: #fff; transition: width .5s var(--ease); }
+    .frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .vw-t:checked ~ .stage .frame { width: 820px; max-width: 100%; }
+    .vw-m:checked ~ .stage .frame { width: 390px; max-width: 100%; }
+
+    /* ---------- laptop / tablet ---------- */
+    @media (max-width: 1100px) {
+      .intro h1 { grid-column: 1 / -1; }
+      .intro p { grid-column: 1 / 9; }
+      .rows { grid-column: 1 / 13; }
+      .preview { display: none; }
+      /* no hover on touch: every row carries its own thumbnail instead */
+      .row { grid-template-columns: 1fr auto; grid-template-areas: "thumb thumb" "main actions" "sw actions"; row-gap: 1rem; }
+      .row__thumb { display: block; margin-bottom: .75rem; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ink); }
+      .row__no { position: absolute; top: calc(clamp(1.75rem, 3vw, 2.5rem) + .75rem); left: .75rem; z-index: 1; padding: .1rem .55rem; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.6; }
+      .row:hover .row__name, .row:focus-within .row__name { translate: none; }
+    }
+    @media (max-width: 640px) {
+      .mast { font-size: .68rem; letter-spacing: .1em; }
+      .intro p { grid-column: 1 / -1; }
+      .row { grid-template-columns: 1fr; grid-template-areas: "thumb" "main" "sw" "actions"; }
+      .row__actions { align-self: stretch; }
+      .row__actions .btn { flex: 1; min-height: 3.25rem; }
+      .bar { grid-template-columns: 1fr auto; min-height: 3.5rem; }
+      .bar__title { grid-column: 2; grid-row: 1; font-size: 1.25rem; }
+      .bar__open { display: none; }
+      .switch { display: none; }
+      .stage { padding: 0; }
+      .vw-t:checked ~ .stage .frame, .vw-m:checked ~ .stage .frame { width: 100%; }
+    }
+    @media (max-height: 560px) and (min-width: 641px) { .bar { min-height: 3rem; } .stage { padding-block: .75rem; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .001ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to the list</a>
+
+  <header class="wrap mast">
+    <span>Portfolio showcase</span>
+    <span>05 concept websites · HTML + CSS</span>
+  </header>
+
+  <main>
+    <section class="wrap intro" aria-labelledby="title">
+      <h1 id="title">Selected <em>concept</em> websites</h1>
+      <p>Five fictional brands, each designed and built in plain HTML and CSS with no JavaScript. Point at a title to see it, preview it here at desktop, tablet or phone width, or open it full size.</p>
+    </section>
+
+    <section class="wrap work" id="work" aria-label="Websites">
+      <ul class="rows">
+        <li class="row row--1">
+          <div class="row__thumb"><img class="thumb-img" src="assets/previews/noir-n-nest.jpg" width="1200" height="750" alt="Noir &amp; Nest home page: a dim café counter under pendant lights with the headline “Find Your Quiet in Every Cup.”" loading="eager" decoding="async"></div>
+          <p class="row__no">01</p>
+          <div class="row__main">
+            <h3 class="row__name">Noir &amp; Nest</h3>
+            <p class="row__kind">Specialty café &amp; bakery</p>
+            <p class="row__tag">A little pause. A better kind of everyday.</p>
+          </div>
+          <span class="swatches" aria-hidden="true"><i style="--c:#241A16"></i><i style="--c:#F5F0E8"></i><i style="--c:#B58A63"></i><i style="--c:#D9D0C4"></i><i style="--c:#73765C"></i></span>
+          <div class="row__actions">
+            <a class="btn" href="#view-noir-n-nest" aria-label="Preview Noir &amp; Nest here">Preview</a>
+            <a class="btn btn--ghost" href="refs/noir-n-nest/index.html" target="_blank" rel="noopener" aria-label="Open Noir &amp; Nest in a new tab">Open <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>
+        <li class="row row--2">
+          <div class="row__thumb"><img class="thumb-img" src="assets/previews/mellow.jpg" width="1200" height="750" alt="Mellow home page: bold headline “Brunch without the boring” beside a plate of pancakes, waffles and fruit on a butter-yellow ground." loading="lazy" decoding="async"></div>
+          <p class="row__no">02</p>
+          <div class="row__main">
+            <h3 class="row__name">Mellow</h3>
+            <p class="row__kind">All-day brunch café</p>
+            <p class="row__tag">Good food. Good mood. All day.</p>
+          </div>
+          <span class="swatches" aria-hidden="true"><i style="--c:#F7E7A1"></i><i style="--c:#F47742"></i><i style="--c:#F3A6B5"></i><i style="--c:#81936B"></i><i style="--c:#452B3C"></i></span>
+          <div class="row__actions">
+            <a class="btn" href="#view-mellow" aria-label="Preview Mellow here">Preview</a>
+            <a class="btn btn--ghost" href="refs/mellow/index.html" target="_blank" rel="noopener" aria-label="Open Mellow in a new tab">Open <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>
+        <li class="row row--3">
+          <div class="row__thumb"><img class="thumb-img" src="assets/previews/the-olive-room.jpg" width="1200" height="750" alt="The Olive Room home page: a candlelit dining room with the headline “An Evening Beyond the Ordinary.”" loading="lazy" decoding="async"></div>
+          <p class="row__no">03</p>
+          <div class="row__main">
+            <h3 class="row__name">The Olive Room</h3>
+            <p class="row__kind">Contemporary fine dining</p>
+            <p class="row__tag">An evening worth remembering.</p>
+          </div>
+          <span class="swatches" aria-hidden="true"><i style="--c:#1F3028"></i><i style="--c:#171916"></i><i style="--c:#B49A67"></i><i style="--c:#F2EDE3"></i><i style="--c:#899181"></i></span>
+          <div class="row__actions">
+            <a class="btn" href="#view-the-olive-room" aria-label="Preview The Olive Room here">Preview</a>
+            <a class="btn btn--ghost" href="refs/the-olive-room/index.html" target="_blank" rel="noopener" aria-label="Open The Olive Room in a new tab">Open <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>
+        <li class="row row--4">
+          <div class="row__thumb"><img class="thumb-img" src="assets/previews/aurelle-clinic.jpg" width="1200" height="750" alt="Aurelle Clinic home page: the headline “Your Skin Deserves Thoughtful Care.” beside a bright, plant-lit clinic corridor." loading="lazy" decoding="async"></div>
+          <p class="row__no">04</p>
+          <div class="row__main">
+            <h3 class="row__name">Aurelle Clinic</h3>
+            <p class="row__kind">Private dermatology clinic</p>
+            <p class="row__tag">Care that sees you. Expertise that moves you.</p>
+          </div>
+          <span class="swatches" aria-hidden="true"><i style="--c:#F8F6F1"></i><i style="--c:#D9CBB8"></i><i style="--c:#89958A"></i><i style="--c:#A69A8A"></i><i style="--c:#30332F"></i></span>
+          <div class="row__actions">
+            <a class="btn" href="#view-aurelle-clinic" aria-label="Preview Aurelle Clinic here">Preview</a>
+            <a class="btn btn--ghost" href="refs/aurelle-clinic/index.html" target="_blank" rel="noopener" aria-label="Open Aurelle Clinic in a new tab">Open <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>
+        <li class="row row--5">
+          <div class="row__thumb"><img class="thumb-img" src="assets/previews/maison-elan.jpg" width="1200" height="750" alt="Maison Élan home page: “The Art of Less.” beside a model in a camel wrap coat on stone steps." loading="lazy" decoding="async"></div>
+          <p class="row__no">05</p>
+          <div class="row__main">
+            <h3 class="row__name">Maison Élan</h3>
+            <p class="row__kind">Fashion &amp; lifestyle e-commerce</p>
+            <p class="row__tag">Wear less. Mean more.</p>
+          </div>
+          <span class="swatches" aria-hidden="true"><i style="--c:#F1EDE5"></i><i style="--c:#292722"></i><i style="--c:#B9AE9D"></i><i style="--c:#765A48"></i><i style="--c:#D8D0C4"></i></span>
+          <div class="row__actions">
+            <a class="btn" href="#view-maison-elan" aria-label="Preview Maison Élan here">Preview</a>
+            <a class="btn btn--ghost" href="refs/maison-elan/index.html" target="_blank" rel="noopener" aria-label="Open Maison Élan in a new tab">Open <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>
+      </ul>
+
+      <aside class="preview" aria-hidden="true">
+        <div class="browser">
+          <div class="browser__bar"><i></i><i></i><i></i><span>refs/</span></div>
+          <div class="shots">
+          <div class="shot shot--1"><img class="shot-img" src="assets/previews/noir-n-nest.jpg" width="1200" height="750" alt="Noir &amp; Nest home page: a dim café counter under pendant lights with the headline “Find Your Quiet in Every Cup.”" loading="eager" decoding="async"></div>
+          <div class="shot shot--2"><img class="shot-img" src="assets/previews/mellow.jpg" width="1200" height="750" alt="Mellow home page: bold headline “Brunch without the boring” beside a plate of pancakes, waffles and fruit on a butter-yellow ground." loading="lazy" decoding="async"></div>
+          <div class="shot shot--3"><img class="shot-img" src="assets/previews/the-olive-room.jpg" width="1200" height="750" alt="The Olive Room home page: a candlelit dining room with the headline “An Evening Beyond the Ordinary.”" loading="lazy" decoding="async"></div>
+          <div class="shot shot--4"><img class="shot-img" src="assets/previews/aurelle-clinic.jpg" width="1200" height="750" alt="Aurelle Clinic home page: the headline “Your Skin Deserves Thoughtful Care.” beside a bright, plant-lit clinic corridor." loading="lazy" decoding="async"></div>
+          <div class="shot shot--5"><img class="shot-img" src="assets/previews/maison-elan.jpg" width="1200" height="750" alt="Maison Élan home page: “The Art of Less.” beside a model in a camel wrap coat on stone steps." loading="lazy" decoding="async"></div>
+          </div>
+        </div>
+        <p class="preview__hint">Hover or tab to a site to see its home page.</p>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>All brands, people, addresses and prices are fictional. Photography via Unsplash.</p>
+    <p>Static pages · no JavaScript</p>
+  </footer>
+
+  <div class="viewer" id="view-noir-n-nest" role="dialog" aria-label="Preview of Noir &amp; Nest">
+    <input class="vw vw-d" type="radio" name="dev-noir-n-nest" id="d-noir-n-nest" checked>
+    <input class="vw vw-t" type="radio" name="dev-noir-n-nest" id="t-noir-n-nest">
+    <input class="vw vw-m" type="radio" name="dev-noir-n-nest" id="m-noir-n-nest">
+    <div class="bar">
+      <a class="bar__back" href="#work"><span aria-hidden="true">←</span> All sites</a>
+      <p class="bar__title"><span>01</span> Noir &amp; Nest</p>
+      <div class="switch" role="group" aria-label="Preview width">
+        <label class="l-d" for="d-noir-n-nest">Desktop</label>
+        <label class="l-t" for="t-noir-n-nest">Tablet</label>
+        <label class="l-m" for="m-noir-n-nest">Mobile</label>
+      </div>
+      <a class="bar__open" href="refs/noir-n-nest/index.html" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="stage">
+      <div class="frame"><iframe src="refs/noir-n-nest/index.html" title="Noir &amp; Nest concept website" loading="lazy"></iframe></div>
+    </div>
+  </div>
+  <div class="viewer" id="view-mellow" role="dialog" aria-label="Preview of Mellow">
+    <input class="vw vw-d" type="radio" name="dev-mellow" id="d-mellow" checked>
+    <input class="vw vw-t" type="radio" name="dev-mellow" id="t-mellow">
+    <input class="vw vw-m" type="radio" name="dev-mellow" id="m-mellow">
+    <div class="bar">
+      <a class="bar__back" href="#work"><span aria-hidden="true">←</span> All sites</a>
+      <p class="bar__title"><span>02</span> Mellow</p>
+      <div class="switch" role="group" aria-label="Preview width">
+        <label class="l-d" for="d-mellow">Desktop</label>
+        <label class="l-t" for="t-mellow">Tablet</label>
+        <label class="l-m" for="m-mellow">Mobile</label>
+      </div>
+      <a class="bar__open" href="refs/mellow/index.html" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="stage">
+      <div class="frame"><iframe src="refs/mellow/index.html" title="Mellow concept website" loading="lazy"></iframe></div>
+    </div>
+  </div>
+  <div class="viewer" id="view-the-olive-room" role="dialog" aria-label="Preview of The Olive Room">
+    <input class="vw vw-d" type="radio" name="dev-the-olive-room" id="d-the-olive-room" checked>
+    <input class="vw vw-t" type="radio" name="dev-the-olive-room" id="t-the-olive-room">
+    <input class="vw vw-m" type="radio" name="dev-the-olive-room" id="m-the-olive-room">
+    <div class="bar">
+      <a class="bar__back" href="#work"><span aria-hidden="true">←</span> All sites</a>
+      <p class="bar__title"><span>03</span> The Olive Room</p>
+      <div class="switch" role="group" aria-label="Preview width">
+        <label class="l-d" for="d-the-olive-room">Desktop</label>
+        <label class="l-t" for="t-the-olive-room">Tablet</label>
+        <label class="l-m" for="m-the-olive-room">Mobile</label>
+      </div>
+      <a class="bar__open" href="refs/the-olive-room/index.html" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="stage">
+      <div class="frame"><iframe src="refs/the-olive-room/index.html" title="The Olive Room concept website" loading="lazy"></iframe></div>
+    </div>
+  </div>
+  <div class="viewer" id="view-aurelle-clinic" role="dialog" aria-label="Preview of Aurelle Clinic">
+    <input class="vw vw-d" type="radio" name="dev-aurelle-clinic" id="d-aurelle-clinic" checked>
+    <input class="vw vw-t" type="radio" name="dev-aurelle-clinic" id="t-aurelle-clinic">
+    <input class="vw vw-m" type="radio" name="dev-aurelle-clinic" id="m-aurelle-clinic">
+    <div class="bar">
+      <a class="bar__back" href="#work"><span aria-hidden="true">←</span> All sites</a>
+      <p class="bar__title"><span>04</span> Aurelle Clinic</p>
+      <div class="switch" role="group" aria-label="Preview width">
+        <label class="l-d" for="d-aurelle-clinic">Desktop</label>
+        <label class="l-t" for="t-aurelle-clinic">Tablet</label>
+        <label class="l-m" for="m-aurelle-clinic">Mobile</label>
+      </div>
+      <a class="bar__open" href="refs/aurelle-clinic/index.html" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="stage">
+      <div class="frame"><iframe src="refs/aurelle-clinic/index.html" title="Aurelle Clinic concept website" loading="lazy"></iframe></div>
+    </div>
+  </div>
+  <div class="viewer" id="view-maison-elan" role="dialog" aria-label="Preview of Maison Élan">
+    <input class="vw vw-d" type="radio" name="dev-maison-elan" id="d-maison-elan" checked>
+    <input class="vw vw-t" type="radio" name="dev-maison-elan" id="t-maison-elan">
+    <input class="vw vw-m" type="radio" name="dev-maison-elan" id="m-maison-elan">
+    <div class="bar">
+      <a class="bar__back" href="#work"><span aria-hidden="true">←</span> All sites</a>
+      <p class="bar__title"><span>05</span> Maison Élan</p>
+      <div class="switch" role="group" aria-label="Preview width">
+        <label class="l-d" for="d-maison-elan">Desktop</label>
+        <label class="l-t" for="t-maison-elan">Tablet</label>
+        <label class="l-m" for="m-maison-elan">Mobile</label>
+      </div>
+      <a class="bar__open" href="refs/maison-elan/index.html" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="stage">
+      <div class="frame"><iframe src="refs/maison-elan/index.html" title="Maison Élan concept website" loading="lazy"></iframe></div>
+    </div>
+  </div>
+</body>
+</html>
