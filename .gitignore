@@ -1,0 +1,7 @@
+secrets/
+.local-secrets/
+.env
+.env.*
+.agents/
+.claude/
+skills-lock.json
